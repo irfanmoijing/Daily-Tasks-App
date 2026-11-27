@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily To-Do</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 420px;
+      margin:40px auto;
+      padding: 0 16px;
+      background-color: #121212;
+      color: #f1f5f9;
+    }
+    h2 {
+      color: #ffffff;
+    }
+    .row {
+      display: flex;
+      gap: 8px;
+    }
+    input {
+      flex: 1;
+      padding: 10px;
+      background-color: #1e293b;
+      color: #ffffff;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      outline: none;
+    }
+    input::placeholder {
+      color: #94a3b8;
+    }
+    button {
+      padding: 10px 14px;
+      cursor: pointer;
+      background-color: #3b82f6;
+      color: #ffffff;
+      border: none;
+      border-radius: 6px;
+      font-weight: bold;
+    }
+    button:hover {
+      background-color: #2563eb;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+      margin-top: 16px;
+    }
+    li {
+      display: flex;
+      justify-content: space-betwwen;
+      align-items: center;
+      padding: 10px;
+      margin-bottom: 8px;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 6px;
+    }
+    li button {
+      background-color: #ef4444;
+      padding: 6px 10px;
+    }
+    li button:hover {
+      background-color: #dc2626;
+    }
+    .done {
+      text-decoration: line-through;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <h2>Daily Tasks</h2>
+  <div class="row">
+    <input id="taskInput" type="text" placeholder="Add a new task..." />
+    <button id="addBtn">Add</button>
+  </div>
+  <ul id="taskList"></ul>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = "";
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = task.text;
+        if (task.completed) span.classList.add("done");
+        span.addEventListener("click", () => {
+          tasks[index].completed = !tasks[index].completed;
+          saveTasks();
+          renderTasks();
+        });
+
+        const delBtn = document.createElement("button");
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => {
+          tasks.splice(index, 1);
+          saveTasks();
+          renderTasks();
+        });
+
+        li.append(span, delBtn);
+        taskList.appendChild(li);
+      });
+    }
+
+    addBtn.addEventListener("click", () => {
+      const text = taskInput.value.trim();
+      if (!text) return;
+      tasks.push({ text, completed: false });
+      taskInput.value = "";
+      saveTasks();
+      renderTasks();
+    });
+
+    renderTasks();
+  </script>
+</body>
+</html>
